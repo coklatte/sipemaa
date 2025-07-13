@@ -9,11 +9,44 @@ use App\Http\Controllers\Kajur\LaporanController;
 Route::view('/', 'home')->name('home');
 Route::view('/login', 'login')->name('login');
 
+// Route untuk handle login
+Route::post('/login', function () {
+    $credentials = request()->only('email', 'password');
+    $selectedRole = request()->input('role');
+    
+    if (Auth::attempt($credentials)) {
+        $user = Auth::user();
+        
+        // Validasi role yang dipilih sesuai dengan role di database
+        if ($user->role !== $selectedRole) {
+            Auth::logout();
+            return back()->withErrors(['role' => 'Role yang dipilih tidak sesuai dengan akun Anda.']);
+        }
+        
+        // Redirect berdasarkan role
+        if ($user->role === 'mahasiswa') {
+            return redirect()->route('mahasiswa.dashboard');
+        } elseif ($user->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        } elseif ($user->role === 'kajur') {
+            return redirect()->route('kajur.dashboard');
+        }
+        
+        return redirect()->route('mahasiswa.dashboard'); // default
+    }
+    
+    return back()->withErrors(['email' => 'Email atau password salah.']);
+})->name('login.post');
+
 // =================== MAHASISWA ===================
-Route::get('/mahasiswa/dashboard', fn () => view('mahasiswa.dashboard'))->name('mahasiswa.dashboard');
-Route::get('/mahasiswa/pengaduan', fn () => view('mahasiswa.pengaduan'))->name('mahasiswa.pengaduan');
-Route::get('/mahasiswa/profil', [ProfilController::class, 'index'])->name('mahasiswa.profil');
-Route::put('/mahasiswa/profil/password', [ProfilController::class, 'updatePassword'])->name('mahasiswa.updatePassword');
+Route::middleware('auth')->group(function () {
+    Route::get('/mahasiswa/dashboard', [App\Http\Controllers\Mahasiswa\DashboardController::class, 'index'])->name('mahasiswa.dashboard');
+    Route::get('/mahasiswa/pengaduan', [App\Http\Controllers\Mahasiswa\PengaduanController::class, 'index'])->name('mahasiswa.pengaduan');
+    Route::get('/mahasiswa/pengaduan/{id}', [App\Http\Controllers\Mahasiswa\PengaduanController::class, 'show'])->name('mahasiswa.pengaduan.detail');
+    Route::post('/mahasiswa/pengaduan', [App\Http\Controllers\Mahasiswa\PengaduanController::class, 'store'])->name('mahasiswa.pengaduan.store');
+    Route::get('/mahasiswa/profil', [App\Http\Controllers\Mahasiswa\ProfilController::class, 'index'])->name('mahasiswa.profil');
+    Route::put('/mahasiswa/profil/password', [App\Http\Controllers\Mahasiswa\ProfilController::class, 'updatePassword'])->name('mahasiswa.updatePassword');
+});
 
 // Logout
 Route::post('/logout', function () {
@@ -22,47 +55,27 @@ Route::post('/logout', function () {
 })->name('logout');
 
 // =================== ADMIN ===================
-// Halaman dashboard admin
-Route::get('/admin/dashboard', fn () => view('admin.dashboard'))->name('admin.dashboard');
-
-Route::get('/admin/laporan-masuk', function () {
-    $laporans = [
-        (object)[ 'id' => 1, 'judul' => 'AC rusak di ruang A2.2', 'nim' => '12345678', 'status' => 'menunggu' ],
-        (object)[ 'id' => 2, 'judul' => 'Kursi patah di lab komputer', 'nim' => '87654321', 'status' => 'diproses' ],
-    ];
-
-    $riwayats = [
-        (object)[ 'id' => 1, 'judul' => 'Papan tulis hilang', 'nim' => '11223344', 'status' => 'selesai', 'tanggal' => '2025-07-01' ],
-        (object)[ 'id' => 2, 'judul' => 'Infocus mati total', 'nim' => '55667788', 'status' => 'selesai', 'tanggal' => '2025-07-04' ],
-    ];
-
-    return view('admin.laporan-masuk', compact('laporans', 'riwayats'));
-})->name('admin.laporan.masuk');
-
-Route::get('/admin/profil', fn () => view('admin.profil'))->name('admin.profil');
-Route::put('/admin/update-password', fn () => null)->name('admin.updatePassword');
+Route::middleware('auth')->group(function () {
+    Route::get('/admin/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('admin.dashboard');
+    Route::get('/admin/laporan-masuk', [App\Http\Controllers\Admin\PengaduanController::class, 'index'])->name('admin.laporan.masuk');
+    Route::put('/admin/pengaduan/{id}/status', [App\Http\Controllers\Admin\PengaduanController::class, 'updateStatus'])->name('admin.pengaduan.updateStatus');
+    Route::get('/admin/profil', [App\Http\Controllers\Admin\ProfilController::class, 'index'])->name('admin.profil');
+    Route::put('/admin/update-password', [App\Http\Controllers\Admin\ProfilController::class, 'updatePassword'])->name('admin.updatePassword');
+    
+    // User Management Routes
+    Route::get('/admin/users', [App\Http\Controllers\Admin\UserController::class, 'index'])->name('admin.users.index');
+    Route::get('/admin/users/create', [App\Http\Controllers\Admin\UserController::class, 'create'])->name('admin.users.create');
+    Route::post('/admin/users', [App\Http\Controllers\Admin\UserController::class, 'store'])->name('admin.users.store');
+    Route::get('/admin/users/{user}/edit', [App\Http\Controllers\Admin\UserController::class, 'edit'])->name('admin.users.edit');
+    Route::put('/admin/users/{user}', [App\Http\Controllers\Admin\UserController::class, 'update'])->name('admin.users.update');
+    Route::delete('/admin/users/{user}', [App\Http\Controllers\Admin\UserController::class, 'destroy'])->name('admin.users.destroy');
+});
 
 // =================== KAJUR ===================
-Route::get('/kajur/dashboard', function () {
-    $laporans = collect([
-        (object)[ 'judul' => 'Laporan Sarana Rusak', 'nim' => '12345678', 'status' => 'menunggu' ],
-        (object)[ 'judul' => 'Keluhan Dosen', 'nim' => '87654321', 'status' => 'diproses' ],
-        (object)[ 'judul' => 'Permintaan Lab', 'nim' => '11223344', 'status' => 'selesai' ],
-    ]);
-
-    return view('kajur.dashboard', compact('laporans'));
-})->name('kajur.dashboard');
-
-// ✅ Ganti laporan masuk jadi semua-laporan (pakai controller)
-Route::get('/kajur/semua-laporan', [LaporanController::class, 'index'])->name('kajur.semua-laporan');
-Route::get('/kajur/laporan-export', [LaporanController::class, 'export'])->name('kajur.laporan-export');
-// Halaman profil kajur
-Route::get('/kajur/profil', function () {
-    return view('kajur.profil');
-})->name('kajur.profil');
-
-// Update password kajur (dummy dulu)
-Route::put('/kajur/update-password', function () {
-    // Simulasi backend: belum dihubungkan ke DB
-    return back()->with('status', 'Password berhasil diubah.');
-})->name('kajur.updatePassword');
+Route::middleware('auth')->group(function () {
+    Route::get('/kajur/dashboard', [App\Http\Controllers\Kajur\DashboardController::class, 'index'])->name('kajur.dashboard');
+    Route::get('/kajur/semua-laporan', [App\Http\Controllers\Kajur\LaporanController::class, 'index'])->name('kajur.semua-laporan');
+    Route::get('/kajur/laporan-export', [App\Http\Controllers\Kajur\LaporanController::class, 'export'])->name('kajur.laporan-export');
+    Route::get('/kajur/profil', [App\Http\Controllers\Kajur\ProfilController::class, 'index'])->name('kajur.profil');
+    Route::put('/kajur/update-password', [App\Http\Controllers\Kajur\ProfilController::class, 'updatePassword'])->name('kajur.updatePassword');
+});

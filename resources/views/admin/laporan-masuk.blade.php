@@ -6,6 +6,12 @@
 <div x-data="{ openFormId: null }" class="mb-8">
     <h2 class="text-xl font-bold text-purple-800 dark:text-purple-300 mb-4">LAPORAN MASUK</h2>
 
+    @if(session('success'))
+        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+            {{ session('success') }}
+        </div>
+    @endif
+
     <table class="w-full text-sm text-left text-gray-500 dark:text-gray-300 mt-6">
         <thead class="text-xs text-gray-700 uppercase bg-gray-100 dark:bg-gray-700 dark:text-gray-200">
             <tr>
@@ -17,12 +23,22 @@
             </tr>
         </thead>
         <tbody>
-            @foreach ($laporans as $index => $laporan)
+            @forelse ($laporans as $index => $laporan)
             <tr class="border-b border-gray-200 dark:border-gray-700">
                 <td class="py-2 px-4">{{ $index + 1 }}</td>
                 <td class="py-2 px-4">{{ $laporan->judul }}</td>
-                <td class="py-2 px-4">****{{ substr($laporan->nim, -4) }}</td>
-                <td class="py-2 px-4">{{ ucfirst($laporan->status) }}</td>
+                <td class="py-2 px-4">{{ $laporan->user->name ?? 'Unknown' }}</td>
+                <td class="py-2 px-4">
+                    @if($laporan->status == 'pending')
+                        <span class="text-yellow-600 font-semibold">Pending</span>
+                    @elseif($laporan->status == 'diproses')
+                        <span class="text-blue-600 font-semibold">Diproses</span>
+                    @elseif($laporan->status == 'selesai')
+                        <span class="text-green-600 font-semibold">Selesai</span>
+                    @else
+                        <span class="text-gray-600 font-semibold">{{ $laporan->status }}</span>
+                    @endif
+                </td>
                 <td class="py-2 px-4">
                     <button
                         @click="openFormId === {{ $laporan->id }} ? openFormId = null : openFormId = {{ $laporan->id }}"
@@ -37,17 +53,20 @@
             <template x-if="openFormId === {{ $laporan->id }}">
                 <tr>
                     <td colspan="5" class="bg-gray-50 dark:bg-gray-800 p-4">
-                        <form class="space-y-3">
+                        <form action="{{ route('admin.pengaduan.updateStatus', $laporan->id) }}" method="POST" class="space-y-3">
+                            @csrf
+                            @method('PUT')
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 dark:text-white">Status</label>
-                                <select class="mt-1 block w-full rounded border-gray-300 dark:bg-gray-700 dark:text-white">
-                                    <option value="diproses">Diproses</option>
-                                    <option value="selesai">Selesai</option>
+                                <select name="status" class="mt-1 block w-full rounded border-gray-300 dark:bg-gray-700 dark:text-white">
+                                    <option value="pending" {{ $laporan->status == 'pending' ? 'selected' : '' }}>Pending</option>
+                                    <option value="diproses" {{ $laporan->status == 'diproses' ? 'selected' : '' }}>Diproses</option>
+                                    <option value="selesai" {{ $laporan->status == 'selesai' ? 'selected' : '' }}>Selesai</option>
                                 </select>
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 dark:text-white">Catatan</label>
-                                <textarea rows="2" class="mt-1 block w-full rounded border-gray-300 dark:bg-gray-700 dark:text-white"></textarea>
+                                <textarea name="tanggapan" rows="2" class="mt-1 block w-full rounded border-gray-300 dark:bg-gray-700 dark:text-white" placeholder="Berikan tanggapan atau catatan...">{{ $laporan->tanggapan }}</textarea>
                             </div>
                             <div>
                                 <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">
@@ -58,7 +77,11 @@
                     </td>
                 </tr>
             </template>
-            @endforeach
+            @empty
+            <tr class="border-b border-gray-200 dark:border-gray-700">
+                <td colspan="5" class="py-2 px-4 text-center text-gray-500">Belum ada laporan.</td>
+            </tr>
+            @endforelse
         </tbody>
     </table>
 </div>
@@ -74,17 +97,33 @@
                 <th class="py-2 px-4">Judul</th>
                 <th class="py-2 px-4">Pelapor</th>
                 <th class="py-2 px-4">Status</th>
+                <th class="py-2 px-4">Tanggal</th>
             </tr>
         </thead>
         <tbody>
-            @foreach ($riwayats as $i => $riwayat)
+            @forelse ($riwayats as $i => $riwayat)
             <tr class="border-b border-gray-200 dark:border-gray-700">
                 <td class="py-2 px-4">{{ $i + 1 }}</td>
                 <td class="py-2 px-4">{{ $riwayat->judul }}</td>
-                <td class="py-2 px-4">****{{ substr($riwayat->nim, -4) }}</td>
-                <td class="py-2 px-4">{{ ucfirst($riwayat->status) }}</td>
+                <td class="py-2 px-4">{{ $riwayat->user->name ?? 'Unknown' }}</td>
+                <td class="py-2 px-4">
+                    @if($riwayat->status == 'pending')
+                        <span class="text-yellow-600 font-semibold">Pending</span>
+                    @elseif($riwayat->status == 'diproses')
+                        <span class="text-blue-600 font-semibold">Diproses</span>
+                    @elseif($riwayat->status == 'selesai')
+                        <span class="text-green-600 font-semibold">Selesai</span>
+                    @else
+                        <span class="text-gray-600 font-semibold">{{ $riwayat->status }}</span>
+                    @endif
+                </td>
+                <td class="py-2 px-4">{{ $riwayat->created_at->format('Y-m-d') }}</td>
             </tr>
-            @endforeach
+            @empty
+            <tr class="border-b border-gray-200 dark:border-gray-700">
+                <td colspan="5" class="py-2 px-4 text-center text-gray-500">Belum ada riwayat.</td>
+            </tr>
+            @endforelse
         </tbody>
     </table>
 </div>

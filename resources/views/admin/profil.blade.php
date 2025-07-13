@@ -8,22 +8,34 @@
     <div class="bg-white dark:bg-gray-800 rounded shadow p-6">
         <h2 class="text-lg font-semibold text-purple-800 dark:text-purple-300 mb-4">PROFIL ADMIN</h2>
 
+        @if(session('success'))
+            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+                {{ session('error') }}
+            </div>
+        @endif
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
             <div>
                 <label class="block font-medium text-gray-700 dark:text-white">Nama Lengkap</label>
-                <input type="text" class="w-full mt-1 rounded border-gray-300 dark:bg-gray-700 dark:text-white" value="Nama Admin" readonly>
+                <input type="text" class="w-full mt-1 rounded border-gray-300 dark:bg-gray-700 dark:text-white" value="{{ $user->name }}" readonly>
             </div>
             <div>
                 <label class="block font-medium text-gray-700 dark:text-white">Jabatan</label>
-                <input type="text" class="w-full mt-1 rounded border-gray-300 dark:bg-gray-700 dark:text-white" value="Admin Jurusan" readonly>
+                <input type="text" class="w-full mt-1 rounded border-gray-300 dark:bg-gray-700 dark:text-white" value="{{ $user->jabatan ?? '-' }}" readonly>
             </div>
             <div>
                 <label class="block font-medium text-gray-700 dark:text-white">Email</label>
-                <input type="email" class="w-full mt-1 rounded border-gray-300 dark:bg-gray-700 dark:text-white" value="admin@example.com" readonly>
+                <input type="email" class="w-full mt-1 rounded border-gray-300 dark:bg-gray-700 dark:text-white" value="{{ $user->email }}" readonly>
             </div>
             <div>
                 <label class="block font-medium text-gray-700 dark:text-white">Username</label>
-                <input type="text" class="w-full mt-1 rounded border-gray-300 dark:bg-gray-700 dark:text-white" value="admin123" readonly>
+                <input type="text" class="w-full mt-1 rounded border-gray-300 dark:bg-gray-700 dark:text-white" value="{{ $user->username ?? '-' }}" readonly>
             </div>
             <div>
                 <label class="block font-medium text-gray-700 dark:text-white">Password</label>
@@ -68,11 +80,11 @@
         <script>
             function togglePasswordForm() {
                 const form = document.getElementById('passwordForm');
+                const btn = document.getElementById('toggleBtn');
                 form.classList.toggle('hidden');
+                btn.textContent = form.classList.contains('hidden') ? 'Ubah Password' : 'Tutup Form';
             }
         </script>
-
-
     </div>
 
     {{-- Tambah Akun Mahasiswa --}}

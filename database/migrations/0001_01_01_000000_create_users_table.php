@@ -17,6 +17,10 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->string('role')->default('mahasiswa');
+            $table->string('jabatan')->nullable();
+            $table->string('username')->nullable();
+            $table->string('prodi')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

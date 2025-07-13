@@ -9,15 +9,8 @@ class ProfilController extends Controller
 {
     public function index()
     {
-        // Ambil data dari session atau auth login, ini dummy
-        $mahasiswa = [
-            'nama' => 'Indah Nurhayati',
-            'nim' => '123456789',
-            'prodi' => 'D3 Teknik Informatika',
-            'email' => 'indah@example.com',
-        ];
-
-        return view('mahasiswa.profil', compact('mahasiswa'));
+        $user = auth()->user();
+        return view('mahasiswa.profil', compact('user'));
     }
 
     public function updatePassword(Request $request)

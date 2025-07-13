@@ -30,6 +30,7 @@
             @elseif (request()->is('admin/*'))
                 <a href="/admin/dashboard" class="{{ request()->is('admin/dashboard') ? 'text-purple-300 font-bold' : 'hover:text-purple-300' }}">Dashboard</a>
                 <a href="/admin/laporan-masuk" class="{{ request()->is('admin/laporan-masuk') ? 'text-purple-300 font-bold' : 'hover:text-purple-300' }}">Laporan Masuk</a>
+                <a href="/admin/users" class="{{ request()->is('admin/users*') ? 'text-purple-300 font-bold' : 'hover:text-purple-300' }}">Kelola Pengguna</a>
                 <a href="/admin/profil" class="{{ request()->is('admin/profil') ? 'text-purple-300 font-bold' : 'hover:text-purple-300' }}">Profil</a>
             @elseif (request()->is('kajur/*'))
                 <a href="/kajur/dashboard" class="{{ request()->is('kajur/dashboard') ? 'text-purple-300 font-bold' : 'hover:text-purple-300' }}">Dashboard</a>

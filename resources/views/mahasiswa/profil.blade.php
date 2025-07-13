@@ -21,19 +21,19 @@
     <div class="space-y-4">
         <div>
             <p class="text-sm text-gray-500">Nama</p>
-            <p class="text-lg font-medium text-gray-800 dark:text-white">Indah Nurhayati</p>
+            <p class="text-lg font-medium text-gray-800 dark:text-white">{{ $user->name }}</p>
         </div>
         <div>
             <p class="text-sm text-gray-500">NIM</p>
-            <p class="text-lg font-medium text-gray-800 dark:text-white">123456789</p>
+            <p class="text-lg font-medium text-gray-800 dark:text-white">{{ $user->username ?? '-' }}</p>
         </div>
         <div>
             <p class="text-sm text-gray-500">Program Studi</p>
-            <p class="text-lg font-medium text-gray-800 dark:text-white">D3 Teknik Informatika</p>
+            <p class="text-lg font-medium text-gray-800 dark:text-white">{{ $user->prodi ?? '-' }}</p>
         </div>
         <div>
             <p class="text-sm text-gray-500">Email</p>
-            <p class="text-lg font-medium text-gray-800 dark:text-white">indah@example.com</p>
+            <p class="text-lg font-medium text-gray-800 dark:text-white">{{ $user->email }}</p>
         </div>
     </div>
 
