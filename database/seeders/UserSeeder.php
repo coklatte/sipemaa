@@ -91,4 +91,4 @@ class UserSeeder extends Seeder
             'prodi' => null,
         ]);
     }
-} 
+}

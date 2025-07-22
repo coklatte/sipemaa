@@ -4,6 +4,9 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Mahasiswa\ProfilController;
 use App\Http\Controllers\Kajur\LaporanController;
+use App\Models\User;
+use App\Notifications\LaporanDiproses;
+use App\Notifications\LaporanBaruMasuk;
 
 // Halaman Utama & Login
 Route::view('/', 'home')->name('home');
@@ -13,16 +16,16 @@ Route::view('/login', 'login')->name('login');
 Route::post('/login', function () {
     $credentials = request()->only('email', 'password');
     $selectedRole = request()->input('role');
-    
+
     if (Auth::attempt($credentials)) {
         $user = Auth::user();
-        
+
         // Validasi role yang dipilih sesuai dengan role di database
         if ($user->role !== $selectedRole) {
             Auth::logout();
             return back()->withErrors(['role' => 'Role yang dipilih tidak sesuai dengan akun Anda.']);
         }
-        
+
         // Redirect berdasarkan role
         if ($user->role === 'mahasiswa') {
             return redirect()->route('mahasiswa.dashboard');
@@ -31,10 +34,10 @@ Route::post('/login', function () {
         } elseif ($user->role === 'kajur') {
             return redirect()->route('kajur.dashboard');
         }
-        
+
         return redirect()->route('mahasiswa.dashboard'); // default
     }
-    
+
     return back()->withErrors(['email' => 'Email atau password salah.']);
 })->name('login.post');
 
@@ -61,7 +64,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/admin/pengaduan/{id}/status', [App\Http\Controllers\Admin\PengaduanController::class, 'updateStatus'])->name('admin.pengaduan.updateStatus');
     Route::get('/admin/profil', [App\Http\Controllers\Admin\ProfilController::class, 'index'])->name('admin.profil');
     Route::put('/admin/update-password', [App\Http\Controllers\Admin\ProfilController::class, 'updatePassword'])->name('admin.updatePassword');
-    
+
     // User Management Routes
     Route::get('/admin/users', [App\Http\Controllers\Admin\UserController::class, 'index'])->name('admin.users.index');
     Route::get('/admin/users/create', [App\Http\Controllers\Admin\UserController::class, 'create'])->name('admin.users.create');
@@ -70,7 +73,17 @@ Route::middleware('auth')->group(function () {
     Route::put('/admin/users/{user}', [App\Http\Controllers\Admin\UserController::class, 'update'])->name('admin.users.update');
     Route::delete('/admin/users/{user}', [App\Http\Controllers\Admin\UserController::class, 'destroy'])->name('admin.users.destroy');
 });
+Route::get('/test-email', function () {
+    $admin = User::where('role', 'admin')->first();
 
+    if (!$admin) {
+        return 'Admin tidak ditemukan.';
+    }
+
+    $admin->notify(new LaporanBaruMasuk("Tes Pengaduan SIPEMA", "2205102100"));
+
+    return 'Email tes berhasil dikirim ke ' . $admin->email;
+});
 // =================== KAJUR ===================
 Route::middleware('auth')->group(function () {
     Route::get('/kajur/dashboard', [App\Http\Controllers\Kajur\DashboardController::class, 'index'])->name('kajur.dashboard');

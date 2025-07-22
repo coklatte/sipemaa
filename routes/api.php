@@ -56,3 +56,6 @@ Route::middleware(['auth:sanctum', 'role:kajur'])->group(function () {
     Route::get('/kajur/pengaduan/{id}', [PengaduanKajurController::class, 'show']);
     Route::get('/kajur/pengaduan-download', [PengaduanKajurController::class, 'download']);
 });
+Route::post('/mahasiswa/laporan/kirim', [LaporanController::class, 'kirimLaporan'])
+    ->middleware('auth')
+    ->name('mahasiswa.laporan.kirim');

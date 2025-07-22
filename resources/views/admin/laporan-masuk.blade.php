@@ -49,34 +49,58 @@
                 </td>
             </tr>
 
+    {{-- Form Tindak Lanjut --}}
+    <template x-if="openFormId === {{ $laporan->id }}">
+        <tr>
+        <td colspan="5" class="bg-gray-50 dark:bg-gray-800 p-6">
+            {{-- Detail Laporan --}}
+            <div class="mb-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-sm text-gray-700 dark:text-gray-200">
+                <div><strong>Tujuan:</strong> {{ $laporan->tujuan }}</div>
+                <div><strong>Program Studi:</strong> {{ $laporan->prodi }}</div>
+                <div><strong>Judul:</strong> {{ $laporan->judul }}</div>
+                <div class="md:col-span-2"><strong>Isi Laporan:</strong><br>{{ $laporan->isi }}</div>
+                <div class="md:col-span-2">
+                    <strong>Bukti:</strong>
+                    @if ($laporan->bukti)
+                        <a href="{{ asset('storage/' . $laporan->bukti) }}" target="_blank" class="text-blue-600 underline ml-1">Lihat File</a>
+                    @else
+                        <span class="text-gray-500 ml-1">Tidak ada bukti</span>
+                    @endif
+                </div>
+                <div><strong>Dikirim pada:</strong> {{ $laporan->created_at->format('d M Y, H:i') }}</div>
+            </div>
+
+
             {{-- Form Tindak Lanjut --}}
-            <template x-if="openFormId === {{ $laporan->id }}">
-                <tr>
-                    <td colspan="5" class="bg-gray-50 dark:bg-gray-800 p-4">
-                        <form action="{{ route('admin.pengaduan.updateStatus', $laporan->id) }}" method="POST" class="space-y-3">
-                            @csrf
-                            @method('PUT')
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-white">Status</label>
-                                <select name="status" class="mt-1 block w-full rounded border-gray-300 dark:bg-gray-700 dark:text-white">
-                                    <option value="pending" {{ $laporan->status == 'pending' ? 'selected' : '' }}>Pending</option>
-                                    <option value="diproses" {{ $laporan->status == 'diproses' ? 'selected' : '' }}>Diproses</option>
-                                    <option value="selesai" {{ $laporan->status == 'selesai' ? 'selected' : '' }}>Selesai</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-white">Catatan</label>
-                                <textarea name="tanggapan" rows="2" class="mt-1 block w-full rounded border-gray-300 dark:bg-gray-700 dark:text-white" placeholder="Berikan tanggapan atau catatan...">{{ $laporan->tanggapan }}</textarea>
-                            </div>
-                            <div>
-                                <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">
-                                    Simpan
-                                </button>
-                            </div>
-                        </form>
-                    </td>
-                </tr>
-            </template>
+            <form action="{{ route('admin.pengaduan.updateStatus', $laporan->id) }}" method="POST" class="space-y-3">
+            @csrf
+            @method('PUT')
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-white">Status</label>
+                <select name="status" class="mt-1 block w-full rounded border-gray-300 dark:bg-gray-700 dark:text-white">
+                    <option value="pending" {{ $laporan->status == 'pending' ? 'selected' : '' }}>Pending</option>
+                    <option value="diproses" {{ $laporan->status == 'diproses' ? 'selected' : '' }}>Diproses</option>
+                    <option value="selesai" {{ $laporan->status == 'selesai' ? 'selected' : '' }}>Selesai</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-white">Catatan</label>
+                <textarea name="tanggapan" rows="2" class="mt-1 block w-full rounded border-gray-300 dark:bg-gray-700 dark:text-white" placeholder="Berikan tanggapan atau catatan...">{{ $laporan->tanggapan }}</textarea>
+            </div>
+
+            <div>
+                <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">
+                    Simpan
+                </button>
+            </div>
+        </form>
+
+        </td>
+        </tr>
+    </template>
+
             @empty
             <tr class="border-b border-gray-200 dark:border-gray-700">
                 <td colspan="5" class="py-2 px-4 text-center text-gray-500">Belum ada laporan.</td>

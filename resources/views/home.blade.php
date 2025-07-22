@@ -25,24 +25,57 @@
   }
 </style>
 
+<!-- Tambahkan Alpine.js di <head> kalau belum -->
+<script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
 <!-- Navbar -->
-<nav class="bg-white shadow px-8 py-4 flex justify-between items-center sticky top-0 z-50">
-  <div class="text-xl font-bold text-purple-800">SIPEMA</div>
-  <ul class="flex gap-6 text-purple-800 font-medium">
+<nav class="bg-white shadow px-6 py-4 sticky top-0 z-50" x-data="{ mobileOpen: false }">
+  <div class="max-w-7xl mx-auto flex justify-between items-center">
+    <div class="text-xl font-bold text-purple-800">SIPEMA</div>
 
-    <li><a href="#home" class="hover:text-purple-600">Home</a></li>
-    <li><a href="#layanan" class="hover:text-purple-600">Layanan Pengaduan</a></li>
-    <li><a href="#fitur" class="hover:text-purple-600">Fitur</a></li>
-    <li><a href="#alur" class="hover:text-purple-600">Alur</a></li>
-    <li>
-      <a href="{{ route('login') }}"
-         class="bg-purple-800 text-white px-4 py-2 rounded-md font-semibold hover:bg-purple-700 transition duration-300">
-        Login
-      </a>
-    </li>
-  </ul>
+    <!-- Desktop Menu -->
+    <ul class="hidden md:flex gap-6 text-purple-800 font-medium">
+      <li><a href="#home" class="hover:text-purple-600">Home</a></li>
+      <li><a href="#fitur" class="hover:text-purple-600">Fitur</a></li>
+      <li><a href="#layanan" class="hover:text-purple-600">Layanan</a></li>
+      <li><a href="#alur" class="hover:text-purple-600">Alur</a></li>
+      <li>
+        <a href="{{ route('login') }}"
+           class="bg-purple-800 text-white px-4 py-2 rounded-md font-semibold hover:bg-purple-700 transition duration-300">
+          Login
+        </a>
+      </li>
+    </ul>
+
+    <!-- Mobile Hamburger -->
+    <div class="md:hidden">
+      <button @click="mobileOpen = !mobileOpen" class="text-purple-800 focus:outline-none">
+        <svg x-show="!mobileOpen" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+        <svg x-show="mobileOpen" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div x-show="mobileOpen" x-transition class="md:hidden mt-4 px-4 space-y-2">
+    <a href="#home" class="block text-purple-800 hover:text-purple-600">Home</a>
+    <a href="#fitur" class="block text-purple-800 hover:text-purple-600">Fitur</a>
+    <a href="#layanan" class="block text-purple-800 hover:text-purple-600">Layanan</a>
+    <a href="#alur" class="block text-purple-800 hover:text-purple-600">Alur</a>
+    <a href="{{ route('login') }}"
+       class="block bg-purple-800 text-white text-center px-4 py-2 rounded-md font-semibold hover:bg-purple-700 transition duration-300">
+      Login
+    </a>
+  </div>
 </nav>
-
 <!-- Hero Section -->
 <section id="home" class="relative">
   <div id="hero-carousel" class="splide" aria-label="Hero Image Carousel">
@@ -66,9 +99,9 @@
   <div class="absolute inset-0 bg-gradient-to-tr from-purple-900/70 to-purple-700/60 flex flex-col items-center justify-center px-4 text-center">
     <h1 class="text-white text-4xl md:text-5xl font-bold mb-4" data-aos="fade-down">SISTEM INFORMASI PENGADUAN MAHASISWA</h1>
     <p class="text-white text-md md:text-lg max-w-2xl" data-aos="fade-up" data-aos-delay="100">
-      Sistem ini dirancang untuk memfasilitasi mahasiswa dalam menyampaikan pengaduan mengenai sarana dan prasarana pada jurusan Teknik Komputer dan Infromatika secara efektif, cepat, dan terpantau.
+      Sistem ini dirancang untuk memfasilitasi mahasiswa dalam menyampaikan pengaduan mengenai sarana dan prasarana pada Jurusan Teknik Komputer dan Infromatika secara efektif, cepat, dan terpantau.
     </p>
-    <a href="#layanan" class="mt-6 inline-block bg-white text-purple-800 font-semibold px-6 py-2 rounded-full shadow hover:bg-purple-100 transition" data-aos="zoom-in" data-aos-delay="200">
+    <a href="{{ route('login') }}" class="mt-6 inline-block bg-white text-purple-800 font-semibold px-6 py-2 rounded-full shadow hover:bg-purple-100 transition" data-aos="zoom-in" data-aos-delay="200">
       Ajukan Laporan Sekarang
     </a>
   </div>
@@ -80,17 +113,17 @@
     <h2 class="text-3xl font-bold text-purple-800 text-center mb-12 uppercase" data-aos="fade-up">Fitur Unggulan SIPEMA</h2>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
       <div class="bg-white p-6 rounded-xl shadow hover:shadow-xl text-center hover-scale" data-aos="fade-up">
-        <img src="{{ asset('images/secure.png') }}" class="h-16 mx-auto mb-4" alt="Keamanan">
+        <img src="{{ asset('images/keamanan.png') }}" class="h-16 mx-auto mb-4" alt="Keamanan">
         <h3 class="text-lg font-semibold text-purple-800 mb-2">Keamanan Data</h3>
         <p class="text-sm text-gray-600">Data laporan terjaga aman dan hanya dapat diakses oleh pihak berwenang.</p>
       </div>
       <div class="bg-white p-6 rounded-xl shadow hover:shadow-xl text-center hover-scale" data-aos="fade-up" data-aos-delay="100">
-        <img src="{{ asset('images/upload.png') }}" class="h-16 mx-auto mb-4" alt="Upload Bukti">
+        <img src="{{ asset('images/up.png') }}" class="h-16 mx-auto mb-4" alt="Upload Bukti">
         <h3 class="text-lg font-semibold text-purple-800 mb-2">Upload Bukti</h3>
         <p class="text-sm text-gray-600">Dukung laporan kamu dengan dokumen atau gambar sebagai bukti pengaduan.</p>
       </div>
       <div class="bg-white p-6 rounded-xl shadow hover:shadow-xl text-center hover-scale" data-aos="fade-up" data-aos-delay="200">
-        <img src="{{ asset('images/track.png') }}" class="h-16 mx-auto mb-4" alt="Pelacakan">
+        <img src="{{ asset('images/lacak.png') }}" class="h-16 mx-auto mb-4" alt="Pelacakan">
         <h3 class="text-lg font-semibold text-purple-800 mb-2">Pelacakan Progres</h3>
         <p class="text-sm text-gray-600">Lihat perkembangan laporan dari awal hingga selesai.</p>
       </div>
@@ -107,7 +140,7 @@
 <section class="py-20 bg-white" id="tentang">
   <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
     <div data-aos="fade-right">
-      <img src="{{ asset('images/helpdesk.png') }}" alt="Ilustrasi Pengaduan" class="w-full max-w-md mx-auto">
+      <img src="{{ asset('images/apa.png') }}" alt="Ilustrasi Pengaduan" class="w-full max-w-md mx-auto">
     </div>
     <div data-aos="fade-left">
       <h2 class="text-3xl font-bold text-purple-800 mb-4">Apa itu Pengaduan Mahasiswa?</h2>
@@ -129,22 +162,22 @@
   <h2 class="text-3xl font-bold text-purple-800 text-center mb-12 uppercase" data-aos="fade-up">Layanan Pengaduan</h2>
   <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-6xl mx-auto px-4">
     <div class="bg-gray-50 p-6 rounded-xl shadow hover:shadow-xl transition text-center" data-aos="zoom-in">
-      <img src="{{ asset('images/Report.png') }}" alt="Buat Laporan" class="mx-auto h-20 mb-4">
+      <img src="{{ asset('images/lapor.png') }}" alt="Buat Laporan" class="mx-auto h-20 mb-4">
       <h3 class="text-xl font-semibold text-purple-800 mb-2">Buat Laporan</h3>
       <p class="text-sm text-gray-600">Ajukan pengaduan mengenai fasilitas atau dosen secara langsung.</p>
     </div>
     <div class="bg-gray-50 p-6 rounded-xl shadow hover:shadow-xl transition text-center" data-aos="zoom-in" data-aos-delay="100">
-      <img src="{{ asset('images/History.png') }}" alt="Riwayat Laporan" class="mx-auto h-20 mb-4">
+      <img src="{{ asset('images/riwayat.png') }}" alt="Riwayat Laporan" class="mx-auto h-20 mb-4">
       <h3 class="text-xl font-semibold text-purple-800 mb-2">Riwayat Laporan</h3>
       <p class="text-sm text-gray-600">Lihat laporan yang telah kamu buat dan status penanganannya.</p>
     </div>
     <div class="bg-gray-50 p-6 rounded-xl shadow hover:shadow-xl transition text-center" data-aos="zoom-in" data-aos-delay="200">
-      <img src="{{ asset('images/status.png') }}" alt="Status Laporan" class="mx-auto h-20 mb-4">
+      <img src="{{ asset('images/statuss.png') }}" alt="Status Laporan" class="mx-auto h-20 mb-4">
       <h3 class="text-xl font-semibold text-purple-800 mb-2">Status Laporan</h3>
       <p class="text-sm text-gray-600">Pantau progres dan tindak lanjut dari laporan kamu.</p>
     </div>
     <div class="bg-gray-50 p-6 rounded-xl shadow hover:shadow-xl transition text-center" data-aos="zoom-in" data-aos-delay="300">
-      <img src="{{ asset('images/upload.png') }}" alt="Upload Bukti" class="mx-auto h-20 mb-4">
+      <img src="{{ asset('images/up.png') }}" alt="Upload Bukti" class="mx-auto h-20 mb-4">
       <h3 class="text-xl font-semibold text-purple-800 mb-2">Upload Bukti</h3>
       <p class="text-sm text-gray-600">Unggah bukti seperti gambar atau dokumen untuk mendukung laporan kamu.</p>
     </div>
@@ -156,7 +189,7 @@
   <h2 class="text-3xl font-bold text-purple-800 text-center mb-12 uppercase" data-aos="fade-up">Alur Pengaduan Mahasiswa</h2>
   <div class="flex flex-col md:flex-row items-center justify-center gap-12 px-4 max-w-6xl mx-auto">
     <div class="flex flex-col items-center text-center max-w-xs hover-scale" data-aos="fade-up" data-aos-delay="100">
-      <div class="bg-white border-2 border-purple-800 rounded-full p-5 shadow-md">
+      <div class="bg-[#6B1D94] rounded-full p-5 shadow-md">
         <img src="{{ asset('images/pengajuan.png') }}" alt="Pengajuan" class="h-12 w-12">
       </div>
       <h3 class="mt-4 text-lg font-semibold text-purple-800">Pengajuan Laporan</h3>
@@ -166,7 +199,7 @@
       <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 12h14" />
     </svg>
     <div class="flex flex-col items-center text-center max-w-xs hover-scale" data-aos="fade-up" data-aos-delay="200">
-      <div class="bg-purple-800 rounded-full p-5 shadow-md">
+     <div class="bg-[#6B1D94] rounded-full p-5 shadow-md">
         <img src="{{ asset('images/verifikasi.png') }}" alt="Verifikasi" class="h-12 w-12">
       </div>
       <h3 class="mt-4 text-lg font-semibold text-purple-800">Verifikasi & Tindak Lanjut</h3>
@@ -176,7 +209,7 @@
       <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 12h14" />
     </svg>
     <div class="flex flex-col items-center text-center max-w-xs hover-scale" data-aos="fade-up" data-aos-delay="300">
-      <div class="bg-purple-800 rounded-full p-5 shadow-md">
+      <div class="bg-[#6B1D94] rounded-full p-5 shadow-md">
         <img src="{{ asset('images/pemantauan.png') }}" alt="Pantau" class="h-12 w-12">
       </div>
       <h3 class="mt-4 text-lg font-semibold text-purple-800">Pantauan & Status</h3>
@@ -188,7 +221,7 @@
 <!-- Lokasi Kampus (Google Maps Embed) -->
 <section class="py-20 bg-gray-50">
   <div class="max-w-5xl mx-auto px-4 text-center">
-    <h2 class="text-3xl font-bold text-purple-800 mb-8" data-aos="fade-up">Lokasi Kampus Politeknik Negeri Medan</h2>
+    <h2 class="text-3xl font-bold text-purple-800 mb-8" data-aos="fade-up">Lokasi Gedung KI Politeknik Negeri Medan</h2>
     <p class="text-gray-700 mb-6" data-aos="fade-up" data-aos-delay="100">
       Berikut adalah lokasi resmi kampus kami untuk informasi lebih lanjut atau keperluan langsung ke tempat.
     </p>
